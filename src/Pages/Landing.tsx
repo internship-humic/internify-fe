@@ -6,6 +6,7 @@ import Faq from "../Layout/Faq";
 import landingphoto from "../assets/landingphoto.png"
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { ChevronLeft, ChevronRight, GraduationCap, Quote } from "lucide-react";
 
 type Internship = {
   id: string;
@@ -33,6 +34,7 @@ const Landing = () => {
   const [internships, setInternships] = useState<Internship[]>([]);
   const [feedbacks, setFeedbacks] = useState<Feedback[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
 
   // Smooth fade animation
   const [displayIndex, setDisplayIndex] = useState(0);
@@ -50,7 +52,9 @@ const Landing = () => {
   const getFeedbackImageUrl = (path: string) => {
     if (!path) return "";
     if (/^https?:\/\//i.test(path)) return path;
-    return `${import.meta.env.VITE_API_BASE_URL}${path}`;
+    const baseUrl = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
+    const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+    return `${baseUrl}${normalizedPath}`;
   };
 
   const currentFeedback = useMemo(() => {
@@ -84,14 +88,24 @@ const Landing = () => {
 
   // Auto slide target index
   useEffect(() => {
-    if (feedbacks.length === 0) return;
+    if (feedbacks.length <= 1 || isPaused) return;
 
     const intervalId = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % feedbacks.length);
     }, 5000);
 
     return () => clearInterval(intervalId);
-  }, [feedbacks.length]);
+  }, [feedbacks.length, isPaused]);
+
+  const handlePrevFeedback = () => {
+    if (feedbacks.length <= 1) return;
+    setActiveIndex((prev) => (prev - 1 + feedbacks.length) % feedbacks.length);
+  };
+
+  const handleNextFeedback = () => {
+    if (feedbacks.length <= 1) return;
+    setActiveIndex((prev) => (prev + 1) % feedbacks.length);
+  };
 
   // ✅ Animasi fade 2-phase: fade-out -> switch content -> fade-in
   useEffect(() => {
@@ -206,57 +220,132 @@ const Landing = () => {
 
       {/* Hero 3 Section */}
       {feedbacks.length > 0 && currentFeedback && (
-        <div className="hero-3-section mx-5 lg:mx-[80px] xl:mx-[140px] mt-[60px] rounded-2xl bg-[#F8F9FA]">
-          <div className="flex flex-col lg:flex-row gap-10 lg:gap-16 items-stretch py-10 px-4 sm:px-8">
+        <section
+          className="mx-5 sm:mx-8 lg:mx-16 mt-16 py-8 sm:py-12"
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+        >
+          <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
             {/* LEFT: image */}
-            <div className="relative flex-1 min-h-[300px] lg:min-h-[380px] flex items-center justify-center">
+            <div className="lg:col-span-4 flex justify-center lg:justify-start">
               <div
-                className={`w-[230px] h-[320px] sm:w-[260px] sm:h-[340px] lg:w-[360px] lg:h-[480px]
-                            rounded-xl shadow-xl bg-white/70 backdrop-blur p-3 flex items-center justify-center
-                            `}
+                className={`relative w-full max-w-[360px] aspect-[4/4.4] rounded-2xl overflow-hidden shadow-md ring-1 ring-slate-200/80 bg-slate-200
+                            transition-opacity duration-[450ms] ease-in-out ${
+                              fadeIn ? "opacity-100" : "opacity-0"
+                            }`}
               >
                 <img
-                  src={landingphoto}
-                  alt="Humic Internship"
-                  className="w-full h-full object-contain rounded-lg"
+                  key={currentFeedback.id}
+                  src={
+                    getFeedbackImageUrl(currentFeedback.image_path) ||
+                    landingphoto
+                  }
+                  alt={currentFeedback.nama || "Humic Internship"}
+                  onError={(e) => {
+                    const img = e.currentTarget;
+                    if (img.src !== landingphoto) {
+                      img.src = landingphoto;
+                    }
+                  }}
+                  className="w-full h-full object-cover"
                 />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/25 to-transparent" />
               </div>
             </div>
 
             {/* RIGHT: text */}
-            <div
-              className={`flex-1 flex flex-col justify-between transition-opacity duration-[450ms] ease-in-out
-                          ${fadeIn ? "opacity-100" : "opacity-0"}`}
-            >
+            <div className="lg:col-span-8 flex flex-col justify-between">
               <div>
-                <h2 className="font-bold text-2xl sm:text-[32px] text-[#111827]">
+                <span className="inline-block text-xs font-bold uppercase tracking-widest text-[#C3423F] mb-2">
+                  Testimoni Alumni
+                </span>
+                <h2 className="font-bold text-2xl sm:text-3xl lg:text-[34px] text-[#111827] leading-tight">
                   Kata mereka tentang Humic Engineering
                 </h2>
-
-                <p
-                  className="font-medium text-base sm:text-[16px] text-[#4B5563] mt-4 leading-relaxed"
-                  dangerouslySetInnerHTML={{
-                    __html: currentFeedback.pesan,
-                  }}
-                />
-
-                <p className="mt-5 text-[16px] text-[#C3423F] font-semibold">
-                  {currentFeedback.nama},{" "}
-                  <span className="font-normal text-[#6B7280]">
-                    {currentFeedback.posisi} · Humic Internship Batch{" "}
-                    {currentFeedback.batch} {currentFeedback.tahun}
-                  </span>
-                </p>
-
-                <p className="mt-1 text-sm text-[#9CA3AF]">
-                  {currentFeedback.universitas}
-                </p>
               </div>
 
-              <div className="mt-8" />
+              <div
+                className={`transition-opacity duration-[450ms] ease-in-out ${
+                  fadeIn ? "opacity-100" : "opacity-0"
+                }`}
+              >
+                <div className="relative mt-6 mb-7 pl-5 border-l-4 border-[#C3423F]/80">
+                  <Quote className="size-6 text-[#C3423F]/25 mb-2" />
+                  <div
+                    className="font-normal text-base sm:text-lg text-[#4B5563] leading-relaxed min-h-[72px]"
+                    dangerouslySetInnerHTML={{
+                      __html: currentFeedback.pesan,
+                    }}
+                  />
+                </div>
+
+                {/* Author Info */}
+                <div className="pt-5 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                  <div className="space-y-1.5">
+                    <p className="text-lg font-bold text-slate-900">
+                      {currentFeedback.nama}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center px-3 py-0.5 rounded-full text-xs font-semibold bg-red-50 text-[#C3423F] border border-red-200/70">
+                        {currentFeedback.posisi}
+                      </span>
+                      <span className="inline-flex items-center px-3 py-0.5 rounded-full text-xs font-medium bg-white text-slate-700 border border-slate-200">
+                        Humic Internship Batch {currentFeedback.batch}{" "}
+                        {currentFeedback.tahun}
+                      </span>
+                    </div>
+                    {currentFeedback.universitas && (
+                      <p className="inline-flex items-center gap-1.5 text-sm text-slate-500 pt-0.5">
+                        <GraduationCap className="size-4 text-slate-400 shrink-0" />
+                        <span>{currentFeedback.universitas}</span>
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Carousel Navigation */}
+                  {feedbacks.length > 1 && (
+                    <div className="flex items-center gap-3 self-start sm:self-end">
+                      <div className="flex items-center gap-1.5 mr-1">
+                        {feedbacks.map((item, idx) => (
+                          <button
+                            key={item.id ?? idx}
+                            type="button"
+                            aria-label={`Lihat testimoni ${idx + 1}`}
+                            onClick={() => setActiveIndex(idx)}
+                            className={`h-2 rounded-full transition-all cursor-pointer ${
+                              idx === activeIndex
+                                ? "w-6 bg-[#C3423F]"
+                                : "w-2 bg-slate-300 hover:bg-slate-400"
+                            }`}
+                          />
+                        ))}
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          aria-label="Testimoni sebelumnya"
+                          onClick={handlePrevFeedback}
+                          className="size-9 rounded-full border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 text-slate-700 flex items-center justify-center transition-colors cursor-pointer"
+                        >
+                          <ChevronLeft className="size-4" />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label="Testimoni berikutnya"
+                          onClick={handleNextFeedback}
+                          className="size-9 rounded-full border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 text-slate-700 flex items-center justify-center transition-colors cursor-pointer"
+                        >
+                          <ChevronRight className="size-4" />
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
-        </div>
+        </section>
       )}
 
       {/* Hero 4 Section */}
