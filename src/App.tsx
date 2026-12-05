@@ -30,33 +30,33 @@ import Dashboard from "./Pages/Dashboard";
 import EditFaq from "./Pages/EditFAQ";
 import EditFeedback from "./Pages/EditFeedback";
 import EditLowongan from "./Pages/EditLowongan";
-import HomeInternPage from "./Pages/Internify/intern/HomeInternPage";
-import { InternLayout, MentorLayout } from "./Pages/Internify/layout";
-import ProjectsPage from "./Pages/Internify/intern/ProjectsPage";
-import ProjectDetailPage from "./Pages/Internify/intern/ProjectDetailPage";
-import HomeMentorPage from "./Pages/Internify/mentor/HomeMentorPage";
-import MentorProjectsPage from "./Pages/Internify/mentor/BaseProjectsPage";
-import MentorCertificatePage from "./Pages/Internify/mentor/CertificateListPage";
-import MentorInternPage from "./Pages/Internify/mentor/InternsPage";
-import MentorDetailProject from "./Pages/Internify/mentor/ProjectsPage";
-import InternifyLogin from "./Pages/Internify/LoginInternify"
-import FAQPage from "./Pages/Internify/FAQpage";
-import NotificationList from "./Pages/Internify/NotificationList";
-import SettingsPage from "./Pages/Internify/SettingsPage";
-import TaskSubmission from "./Pages/Internify/intern/TaskSubmission";
-import SertificateList from "./Pages/Internify/intern/InternCertList";
-import MentorProjectsDetailPage from "./Pages/Internify/mentor/MentorProjectDetailPage";
-import ViewInternSubmission from "./Pages/Internify/mentor/ViewInternSubmission";
+import HomeInternPage from "./Pages/internify/intern/HomeInternPage";
+import { InternLayout, MentorLayout } from "./Pages/internify/layout";
+import ProjectsPage from "./Pages/internify/intern/ProjectsPage";
+import ProjectDetailPage from "./Pages/internify/intern/ProjectDetailPage";
+import HomeMentorPage from "./Pages/internify/mentor/HomeMentorPage";
+import MentorProjectsPage from "./Pages/internify/mentor/BaseProjectsPage";
+import MentorCertificatePage from "./Pages/internify/mentor/CertificateListPage";
+import MentorInternPage from "./Pages/internify/mentor/InternsPage";
+import MentorDetailProject from "./Pages/internify/mentor/ProjectsPage";
+import InternifyLogin from "./Pages/internify/LoginInternify"
+import FAQPage from "./Pages/internify/FAQpage";
+import NotificationList from "./Pages/internify/NotificationList";
+import SettingsPage from "./Pages/internify/SettingsPage";
+import TaskSubmission from "./Pages/internify/intern/TaskSubmission";
+import SertificateList from "./Pages/internify/intern/InternCertList";
+import MentorProjectsDetailPage from "./Pages/internify/mentor/MentorProjectDetailPage";
+import ViewInternSubmission from "./Pages/internify/mentor/ViewInternSubmission";
 import ProtectedRoutes from "./Pages/utils/ProtectedRoute";
 import AdminMentorPage from "./Pages/MentorPage";
 import CreateMentorForm from "./Pages/CreateMentorForm";
 import EditMentorForm from "./Pages/EditMentorForm";
 import NotFoundPage from "./Pages/NotFoundPage";
-import VerificationCert from "./Pages/Internify/VerificationCert";
+import VerificationCert from "./Pages/internify/VerificationCert";
 
-const InternCertificatePage = lazy(() => import("./Pages/Internify/intern/InternCertDetail"));
-const MentorCertForm = lazy(() => import("./Pages/Internify/mentor/CertificateForm"));
-const MentorCertResult = lazy(() => import("./Pages/Internify/mentor/CertificateResult"));
+const InternCertificatePage = lazy(() => import("./Pages/internify/intern/InternCertDetail"));
+const MentorCertForm = lazy(() => import("./Pages/internify/mentor/CertificateForm"));
+const MentorCertResult = lazy(() => import("./Pages/internify/mentor/CertificateResult"));
 
 function App() {
   return (
